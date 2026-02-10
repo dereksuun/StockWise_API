@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
@@ -13,6 +14,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     boolean existsBySkuIgnoreCaseAndDeletedFalse(String sku);
 
     Optional<Product> findByIdAndDeletedFalse(Long id);
+
+    List<Product> findByDeletedFalseAndActiveTrueOrderByCreatedAtDesc();
 
     @Query("""
             select p from Product p

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StockWise UI</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+<main class="container">
+    <header class="topbar">
+        <a class="brand" href="/ui">StockWise</a>
+        <span class="muted">UI minima para demonstracao de fluxo</span>
+    </header>
+
+    <section class="hero">
+        <h1>Operacao em 3 telas</h1>
+        <p>Crie produtos, movimente estoque e valide comportamento do sistema sem sair da aplicacao.</p>
+    </section>
+
+    <section class="grid">
+        <a class="card card-link" href="/ui/products">
+            <h3>Produtos</h3>
+            <p class="muted">Listagem com busca e formulario de cadastro.</p>
+        </a>
+
+        <a class="card card-link" href="/ui/stock">
+            <h3>Estoque</h3>
+            <p class="muted">Consulta de saldo, entradas e saidas com validacao de regras.</p>
+        </a>
+
+        <a class="card card-link" href="/swagger-ui.html">
+            <h3>Swagger</h3>
+            <p class="muted">Documentacao da API para testes e exploracao.</p>
+        </a>
+    </section>
+</main>
+</body>
+</html>

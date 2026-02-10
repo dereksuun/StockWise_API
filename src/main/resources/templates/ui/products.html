@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Produtos | StockWise</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+<main class="container">
+    <header class="topbar">
+        <a class="brand" href="/ui">StockWise</a>
+        <a class="btn btn-primary" href="/ui/products/new">Novo Produto</a>
+    </header>
+
+    <section class="panel">
+        <div class="toolbar">
+            <div>
+                <h2>Produtos</h2>
+                <p class="muted">Gerencie catalogo ativo e pesquise por SKU ou nome.</p>
+            </div>
+
+            <form class="form-row" method="get" th:action="@{/ui/products}">
+                <div class="field" style="grid-column: span 9;">
+                    <label for="query">Buscar</label>
+                    <input id="query" name="query" type="text" th:value="${query}" placeholder="SKU ou nome">
+                </div>
+                <div class="field" style="grid-column: span 3; align-self: end;">
+                    <button class="btn btn-primary" type="submit">Filtrar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-wrap" th:if="${!products.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>SKU</th>
+                    <th>Nome</th>
+                    <th>Preco</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="product : ${products}">
+                    <td class="code" th:text="${product.id}">1</td>
+                    <td class="code" th:text="${product.sku}">SKU-001</td>
+                    <td th:text="${product.name}">Produto</td>
+                    <td th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA')}">100,00</td>
+                    <td>
+                        <span class="status-pill"
+                              th:classappend="${product.active} ? ' status-ok' : ' status-off'"
+                              th:text="${product.active} ? 'ATIVO' : 'INATIVO'">ATIVO</span>
+                    </td>
+                    <td th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy HH:mm')}">10/02/2026 14:00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty" th:if="${products.isEmpty()}">
+            Nenhum produto encontrado. Cadastre o primeiro para liberar a tela de estoque.
+        </div>
+
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a class="btn btn-ghost"
+               th:if="${hasPrevious}"
+               th:href="@{/ui/products(page=${currentPage - 1},size=${size},query=${query})}">Anterior</a>
+            <span class="btn btn-ghost" th:text="${(currentPage + 1) + ' / ' + totalPages}">1 / 1</span>
+            <a class="btn btn-ghost"
+               th:if="${hasNext}"
+               th:href="@{/ui/products(page=${currentPage + 1},size=${size},query=${query})}">Proxima</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estoque | StockWise</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+<main class="container">
+    <header class="topbar">
+        <a class="brand" href="/ui">StockWise</a>
+        <a class="btn btn-ghost" href="/ui/products">Gerenciar produtos</a>
+    </header>
+
+    <section class="panel">
+        <h2>Estoque por Produto</h2>
+        <p class="muted">Selecione um produto para consultar saldo e registrar movimentos.</p>
+
+        <form class="form-row" method="get" th:action="@{/ui/stock}">
+            <div class="field" style="grid-column: span 10;">
+                <label for="productId">Produto</label>
+                <select id="productId" name="productId">
+                    <option value="" th:if="${products.isEmpty()}">Nenhum produto ativo</option>
+                    <option th:each="product : ${products}"
+                            th:value="${product.id}"
+                            th:selected="${selectedProductId != null and selectedProductId == product.id}"
+                            th:text="${product.sku + ' - ' + product.name}">SKU - Nome</option>
+                </select>
+            </div>
+            <div class="field" style="grid-column: span 2; align-self: end;">
+                <button class="btn btn-primary" type="submit">Carregar</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${products.isEmpty()}">
+        <div class="empty">
+            Cadastre um produto ativo para iniciar o controle de estoque.
+            <a class="btn btn-primary" href="/ui/products/new" style="margin-left: .7rem;">Novo Produto</a>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${selectedProductId != null}">
+        <div class="ok-banner" th:if="${successMessage != null}" th:text="${successMessage}">
+            Operacao executada.
+        </div>
+
+        <div class="error-list" th:if="${stockLookupError != null}" th:text="${stockLookupError}">
+            Erro ao consultar estoque.
+        </div>
+
+        <div class="metric" th:if="${balance != null}">
+            <span class="muted">Saldo atual:</span>
+            <strong th:text="${balance}">0</strong>
+            <span class="muted">unidades</span>
+        </div>
+    </section>
+
+    <section class="split" th:if="${selectedProductId != null}">
+        <article class="panel">
+            <h3>Entrada</h3>
+            <p class="hint">Adiciona unidades ao estoque.</p>
+
+            <form th:action="@{/ui/stock/in}" th:object="${inForm}" method="post">
+                <input type="hidden" th:field="*{productId}">
+
+                <div class="error-list" th:if="${#fields.hasAnyErrors()}">
+                    <ul>
+                        <li th:each="error : ${#fields.allErrors()}" th:text="${error}">Erro</li>
+                    </ul>
+                </div>
+
+                <div class="field">
+                    <label for="inQty">Quantidade</label>
+                    <input id="inQty" type="number" min="1" step="1" th:field="*{quantity}">
+                </div>
+
+                <div class="field" style="margin-top: .7rem;">
+                    <label for="inReason">Motivo</label>
+                    <textarea id="inReason" th:field="*{reason}" placeholder="Ex.: reposicao semanal"></textarea>
+                </div>
+
+                <button class="btn btn-primary" type="submit" style="margin-top: .9rem;">Registrar Entrada</button>
+            </form>
+        </article>
+
+        <article class="panel">
+            <h3>Saida</h3>
+            <p class="hint">Remove unidades respeitando regra de saldo.</p>
+
+            <form th:action="@{/ui/stock/out}" th:object="${outForm}" method="post">
+                <input type="hidden" th:field="*{productId}">
+
+                <div class="error-list" th:if="${#fields.hasAnyErrors()}">
+                    <ul>
+                        <li th:each="error : ${#fields.allErrors()}" th:text="${error}">Erro</li>
+                    </ul>
+                </div>
+
+                <div class="field">
+                    <label for="outQty">Quantidade</label>
+                    <input id="outQty" type="number" min="1" step="1" th:field="*{quantity}">
+                </div>
+
+                <div class="field" style="margin-top: .7rem;">
+                    <label for="outReason">Motivo</label>
+                    <textarea id="outReason" th:field="*{reason}" placeholder="Ex.: ajuste inventario"></textarea>
+                </div>
+
+                <button class="btn btn-danger" type="submit" style="margin-top: .9rem;">Registrar Saida</button>
+            </form>
+        </article>
+    </section>
+
+    <section class="panel" th:if="${selectedProductId != null}">
+        <h3>Movimentacoes Recentes</h3>
+        <div class="table-wrap" th:if="${!movements.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Quando</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Motivo</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="movement : ${movements}">
+                    <td th:text="${#temporals.format(movement.createdAt, 'dd/MM/yyyy HH:mm')}">10/02/2026 15:00</td>
+                    <td>
+                        <span class="status-pill"
+                              th:classappend="${movement.type.name() == 'IN'} ? ' status-ok' : ' status-off'"
+                              th:text="${movement.type}">IN</span>
+                    </td>
+                    <td th:text="${movement.quantity}">1</td>
+                    <td th:text="${movement.reason}">Motivo</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${movements.isEmpty()}">
+            Ainda nao existem movimentacoes para este produto.
+        </div>
+    </section>
+</main>
+</body>
+</html>

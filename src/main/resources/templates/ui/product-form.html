@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Novo Produto | StockWise</title>
+    <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+<main class="container">
+    <header class="topbar">
+        <a class="brand" href="/ui">StockWise</a>
+        <a class="btn btn-ghost" href="/ui/products">Voltar para produtos</a>
+    </header>
+
+    <section class="panel">
+        <h2>Novo Produto</h2>
+        <p class="muted">Preencha os campos obrigatorios para cadastrar um item ativo no estoque.</p>
+
+        <form th:action="@{/ui/products}" th:object="${form}" method="post">
+            <div class="error-list" th:if="${#fields.hasGlobalErrors()}">
+                <ul>
+                    <li th:each="error : ${#fields.globalErrors()}" th:text="${error}">Erro</li>
+                </ul>
+            </div>
+
+            <div class="form-row">
+                <div class="field" style="grid-column: span 4;">
+                    <label for="sku">SKU</label>
+                    <input id="sku" type="text" th:field="*{sku}" placeholder="SKU-001">
+                    <div class="field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}">SKU invalido</div>
+                </div>
+
+                <div class="field" style="grid-column: span 8;">
+                    <label for="name">Nome</label>
+                    <input id="name" type="text" th:field="*{name}" placeholder="Nome do produto">
+                    <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Nome invalido</div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="field" style="grid-column: span 4;">
+                    <label for="price">Preco</label>
+                    <input id="price" type="number" min="0.01" step="0.01" th:field="*{price}">
+                    <div class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Preco invalido</div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <span class="hint">Campos marcados devem seguir validacao de API.</span>
+                <button class="btn btn-primary" type="submit">Salvar Produto</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

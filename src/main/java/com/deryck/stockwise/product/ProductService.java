@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class ProductService {
 
@@ -37,13 +39,21 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> list(String query, Pageable pageable) {
-        String normalizedQuery = query == null || query.isBlank() ? null : query.trim();
+        String normalizedQuery = query == null ? "" : query.trim();
         return productRepository.search(normalizedQuery, pageable).map(ProductResponse::from);
     }
 
     @Transactional(readOnly = true)
     public ProductResponse getById(Long id) {
         return ProductResponse.from(requireNotDeletedEntity(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> listActive() {
+        return productRepository.findByDeletedFalseAndActiveTrueOrderByCreatedAtDesc()
+                .stream()
+                .map(ProductResponse::from)
+                .toList();
     }
 
     @Transactional

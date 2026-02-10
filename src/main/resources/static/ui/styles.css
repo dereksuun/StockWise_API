@@ -233,6 +233,35 @@ a {
     border-radius: 0.75rem;
 }
 
+.table-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 0.8rem;
+}
+
+.table-filters .field label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.table-filters .field input,
+.table-filters .field select {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.88rem;
+}
+
+.filter-action {
+    align-self: end;
+}
+
+.filter-summary {
+    margin-bottom: 0.75rem;
+    font-size: 0.86rem;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -327,6 +356,10 @@ td.code {
 
     .toolbar {
         align-items: flex-start;
+    }
+
+    .table-filters {
+        grid-template-columns: 1fr 1fr;
     }
 
     th,

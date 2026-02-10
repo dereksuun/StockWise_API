@@ -5,7 +5,6 @@ import com.deryck.stockwise.product.ProductService;
 import com.deryck.stockwise.product.dto.ProductResponse;
 import com.deryck.stockwise.stock.StockService;
 import com.deryck.stockwise.stock.dto.StockInRequest;
-import com.deryck.stockwise.stock.dto.StockMovementResponse;
 import com.deryck.stockwise.stock.dto.StockOutRequest;
 import com.deryck.stockwise.ui.dto.StockMovementForm;
 import jakarta.validation.Valid;
@@ -109,20 +108,23 @@ public class StockUiController {
             model.addAttribute("outForm", outForm);
         }
 
+        Pageable recentMovementsPageable = PageRequest.of(
+                0,
+                200,
+                Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id"))
+        );
+        model.addAttribute("movements", stockService.listMovements(null, recentMovementsPageable).getContent());
+
         if (selectedProductId == null) {
             model.addAttribute("balance", null);
-            model.addAttribute("movements", List.<StockMovementResponse>of());
             return;
         }
 
         try {
             model.addAttribute("balance", stockService.getBalance(selectedProductId).balance());
-            Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "createdAt"));
-            model.addAttribute("movements", stockService.listMovements(selectedProductId, pageable).getContent());
         } catch (BusinessException ex) {
             model.addAttribute("stockLookupError", ex.getMessage());
             model.addAttribute("balance", null);
-            model.addAttribute("movements", List.<StockMovementResponse>of());
         }
     }
 

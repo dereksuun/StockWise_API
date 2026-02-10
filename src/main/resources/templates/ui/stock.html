@@ -113,12 +113,59 @@
         </article>
     </section>
 
-    <section class="panel" th:if="${selectedProductId != null}">
-        <h3>Movimentacoes Recentes</h3>
+    <section class="panel">
+        <h3>Movimentacoes Recentes (Geral)</h3>
+        <p class="hint">Lista global, independente do produto selecionado acima.</p>
+
+        <div class="table-filters" th:if="${!movements.isEmpty()}">
+            <div class="field">
+                <label for="filterMovementId">ID Mov.</label>
+                <input id="filterMovementId" type="text" placeholder="ex: 120">
+            </div>
+            <div class="field">
+                <label for="filterProductId">ID Produto</label>
+                <input id="filterProductId" type="text" placeholder="ex: 2">
+            </div>
+            <div class="field">
+                <label for="filterWhen">Quando</label>
+                <input id="filterWhen" type="text" placeholder="10/02/2026">
+            </div>
+            <div class="field">
+                <label for="filterType">Tipo</label>
+                <select id="filterType">
+                    <option value="">Todos</option>
+                    <option value="IN">IN</option>
+                    <option value="OUT">OUT</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="filterQtyMin">Qtd. Min.</label>
+                <input id="filterQtyMin" type="number" min="0" step="1" placeholder="0">
+            </div>
+            <div class="field">
+                <label for="filterQtyMax">Qtd. Max.</label>
+                <input id="filterQtyMax" type="number" min="0" step="1" placeholder="999">
+            </div>
+            <div class="field">
+                <label for="filterReason">Motivo</label>
+                <input id="filterReason" type="text" placeholder="texto">
+            </div>
+            <div class="field filter-action">
+                <label>&nbsp;</label>
+                <button id="clearMovementFilters" class="btn btn-ghost" type="button">Limpar Filtros</button>
+            </div>
+        </div>
+
+        <div class="hint filter-summary" id="filterSummary" th:if="${!movements.isEmpty()}">
+            Exibindo todas as movimentacoes.
+        </div>
+
         <div class="table-wrap" th:if="${!movements.isEmpty()}">
-            <table>
+            <table data-stock-table>
                 <thead>
                 <tr>
+                    <th>ID Mov.</th>
+                    <th>ID Produto</th>
                     <th>Quando</th>
                     <th>Tipo</th>
                     <th>Quantidade</th>
@@ -126,7 +173,11 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="movement : ${movements}">
+                <tr th:each="movement : ${movements}"
+                    data-movement-row
+                    th:attr="data-movement-id=${movement.id},data-product-id=${movement.productId},data-when=${#temporals.format(movement.createdAt, 'dd/MM/yyyy HH:mm')},data-type=${movement.type.name()},data-quantity=${movement.quantity},data-reason=${movement.reason}">
+                    <td class="code" th:text="${movement.id}">1</td>
+                    <td class="code" th:text="${movement.productId}">1</td>
                     <td th:text="${#temporals.format(movement.createdAt, 'dd/MM/yyyy HH:mm')}">10/02/2026 15:00</td>
                     <td>
                         <span class="status-pill"
@@ -140,9 +191,13 @@
             </table>
         </div>
         <div class="empty" th:if="${movements.isEmpty()}">
-            Ainda nao existem movimentacoes para este produto.
+            Ainda nao existem movimentacoes registradas.
+        </div>
+        <div class="empty" data-stock-empty-filter hidden>
+            Nenhuma movimentacao encontrada com os filtros informados.
         </div>
     </section>
 </main>
+<script src="/ui/stock-filters.js" defer></script>
 </body>
 </html>
